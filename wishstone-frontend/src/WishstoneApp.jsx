@@ -33,10 +33,10 @@ const FAQS = [
 ];
 
 const VIDEOS = [
-  { title:"Crystal Cleansing Ritual", thumb:"https://images.pexels.com/photos/29858947/pexels-photo-29858947.jpeg", tag:"Manifestation", src:"https://videos.pexels.com/video-files/4763824/4763824-hd_1920_1080_25fps.mp4" },
+  { title:"Crystal Cleansing Ritual", thumb:"https://images.pexels.com/photos/29858947/pexels-photo-29858947.jpeg", tag:"Manifestation", src:"https://www.pexels.com/download/video/854228/" },
   { title:"Moon Water Preparation",   thumb:"https://images.pexels.com/photos/19824838/pexels-photo-19824838.jpeg", tag:"Therapy",       src:"https://videos.pexels.com/video-files/3571264/3571264-hd_1920_1080_30fps.mp4" },
-  { title:"Morning Habit Ritual",     thumb:"https://images.pexels.com/photos/920534/pexels-photo-920534.jpeg",    tag:"Habit Builder", src:"https://videos.pexels.com/video-files/4623585/4623585-hd_1920_1080_25fps.mp4" },
-  { title:"Sacred Space Setup",       thumb:"https://images.pexels.com/photos/6498990/pexels-photo-6498990.jpeg", tag:"Therapy",       src:"https://videos.pexels.com/video-files/5019904/5019904-hd_1920_1080_25fps.mp4" },
+  { title:"Morning Habit Ritual",     thumb:"https://images.pexels.com/photos/920534/pexels-photo-920534.jpeg",    tag:"Habit Builder", src:"https://www.pexels.com/download/video/854739/" },
+  { title:"Sacred Space Setup",       thumb:"https://images.pexels.com/photos/6498990/pexels-photo-6498990.jpeg", tag:"Therapy",       src:"https://www.pexels.com/download/video/1093662/" },
 ];
 
 // ─── SCROLL TO TOP UTILITY ────────────────────────────────────
