@@ -68,14 +68,19 @@ const CSS = `
   @keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
 
   /* ─── RESPONSIVE ─── */
+  @media(max-width:1024px){
+    .footer-grid{grid-template-columns:1fr 1fr !important;}
+    .cat-grid{grid-template-columns:repeat(2,1fr) !important;}
+  }
   @media(max-width:768px){
-    .hero-title{font-size:clamp(2rem,8vw,3.2rem) !important;}
-    .hero-stats{gap:1.5rem !important;flex-wrap:wrap;}
+    .hero-title{font-size:clamp(1.8rem,7vw,3rem) !important;}
+    .hero-stats{gap:1.2rem !important;flex-wrap:wrap;justify-content:center;}
     .hero-btns{flex-direction:column;align-items:center;}
     .hero-btns button{width:100%;max-width:280px;}
     .cat-grid{grid-template-columns:1fr !important;}
     .prod-grid{grid-template-columns:repeat(2,1fr) !important;}
-    .story-grid{grid-template-columns:1fr !important;gap:3rem !important;}
+    .story-grid{grid-template-columns:1fr !important;gap:2rem !important;}
+    .story-grid img{max-width:100%;}
     .footer-grid{grid-template-columns:1fr 1fr !important;}
     .checkout-grid{grid-template-columns:1fr !important;}
     .cart-grid{grid-template-columns:1fr !important;}
@@ -83,13 +88,37 @@ const CSS = `
     .vid-thumbs{grid-template-columns:repeat(2,1fr) !important;}
     .section-pad{padding:70px 1.5rem !important;}
     .header-nav{display:none !important;}
+    .header-auth{display:none !important;}
+    .header-icons{display:none !important;}
     .mobile-menu-btn{display:flex !important;}
     .cart-item-row{flex-wrap:wrap;}
+    .dashboard-grid{grid-template-columns:1fr !important;}
+    .dashboard-sidebar{position:static !important;height:auto !important;}
+    .checkout-form-grid{grid-template-columns:1fr !important;}
+    .checkout-city-grid{grid-template-columns:1fr 1fr !important;}
+    .profile-grid{grid-template-columns:1fr !important;}
+    .order-detail-grid{grid-template-columns:1fr !important;}
+    .payment-btns{flex-direction:column !important;}
+    .payment-btns button{flex:none !important;width:100% !important;}
+    .prod-benefits-grid{grid-template-columns:1fr !important;}
+    .cart-summary{position:static !important;top:auto !important;}
   }
   @media(max-width:480px){
     .prod-grid{grid-template-columns:1fr !important;}
     .footer-grid{grid-template-columns:1fr !important;}
     .section-pad{padding:60px 1rem !important;}
+    .hero-stats{gap:0.8rem !important;}
+    .checkout-city-grid{grid-template-columns:1fr !important;}
+    .vid-thumbs{grid-template-columns:repeat(2,1fr) !important;}
+    .cart-item-row{gap:0.8rem !important;}
+    .cart-item-row img{width:64px !important;height:64px !important;}
+    .signup-card{padding:1.5rem 1.2rem !important;}
+    .login-card{padding:1.5rem 1.2rem !important;}
+    .dashboard-content{padding:1.5rem !important;}
+    .track-modal-inner{padding:1.2rem !important;}
+    .track-steps{gap:0.5rem !important;}
+    .track-steps>div{min-width:0 !important;}
+    .track-steps p{font-size:0.58rem !important;}
   }
 `;
 
@@ -132,7 +161,7 @@ function Particles() {
 }
 
 // ─── MOBILE MENU ─────────────────────────────────────────────
-function MobileMenu({ open, onClose, onNav, categoryRef, storyRef }) {
+function MobileMenu({ open, onClose, onNav, categoryRef, storyRef, cartCount, wishCount, user, onLogout }) {
   if (!open) return null;
   const go = (key) => {
     onClose();
@@ -141,18 +170,51 @@ function MobileMenu({ open, onClose, onNav, categoryRef, storyRef }) {
     else onNav(key);
   };
   return (
-    <div style={{position:"fixed",inset:0,zIndex:2000,background:"rgba(22,27,46,0.97)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"2rem",animation:"fadeIn 0.2s ease"}}>
-      <button onClick={onClose} style={{position:"absolute",top:20,right:20,background:"none",border:"none",color:T.cream,fontSize:28,cursor:"pointer"}}>✕</button>
+    <div style={{position:"fixed",inset:0,zIndex:2000,background:"rgba(22,27,46,0.98)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"1.4rem",animation:"fadeIn 0.2s ease",overflowY:"auto",padding:"2rem 1rem"}}>
+      <button onClick={onClose} style={{position:"absolute",top:20,right:20,background:"none",border:"none",color:T.cream,fontSize:28,cursor:"pointer",lineHeight:1}}>✕</button>
+      
+      {/* Logo */}
+      <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:"0.5rem"}}>
+        <div style={{width:32,height:32,borderRadius:"50%",background:`linear-gradient(135deg,${T.gold},${T.goldD})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:15}}>💎</div>
+        <span style={{fontFamily:"'Cinzel',serif",fontWeight:700,fontSize:"1.1rem",letterSpacing:"0.14em",color:T.cream}}>WISHSTONE</span>
+      </div>
+
+      {/* Nav links */}
       {[["Home","home"],["Category","category"],["Products","products"],["Our Story","our-story"]].map(([l,k])=>(
-        <button key={k} onClick={()=>go(k)} style={{background:"none",border:"none",color:T.cream,fontFamily:"'Cinzel',serif",fontSize:"1.3rem",letterSpacing:"0.2em",cursor:"pointer",padding:"0.5rem 2rem",borderBottom:`1px solid ${T.gold}33`,width:220,textAlign:"center"}}
+        <button key={k} onClick={()=>go(k)} style={{background:"none",border:"none",color:T.cream,fontFamily:"'Cinzel',serif",fontSize:"1.1rem",letterSpacing:"0.2em",cursor:"pointer",padding:"0.6rem 2rem",borderBottom:`1px solid ${T.gold}22`,width:240,textAlign:"center",transition:"color 0.2s"}}
           onMouseEnter={e=>e.target.style.color=T.gold} onMouseLeave={e=>e.target.style.color=T.cream}>{l}</button>
       ))}
+
+      {/* Cart + Wishlist */}
+      <div style={{display:"flex",gap:"1rem",marginTop:"0.5rem"}}>
+        <button onClick={()=>go("wishlist")} style={{background:`rgba(201,169,110,0.1)`,border:`1px solid ${T.gold}44`,color:T.cream,borderRadius:8,padding:"10px 20px",cursor:"pointer",fontFamily:"'Cinzel',serif",fontSize:"0.8rem",letterSpacing:"0.1em",display:"flex",alignItems:"center",gap:6}}>
+          🤍 Wishlist {wishCount>0&&<span style={{background:T.gold,color:T.navy,borderRadius:"50%",width:18,height:18,fontSize:10,fontWeight:900,display:"flex",alignItems:"center",justifyContent:"center"}}>{wishCount}</span>}
+        </button>
+        <button onClick={()=>go("cart")} style={{background:`rgba(196,116,122,0.15)`,border:`1px solid ${T.rose}44`,color:T.cream,borderRadius:8,padding:"10px 20px",cursor:"pointer",fontFamily:"'Cinzel',serif",fontSize:"0.8rem",letterSpacing:"0.1em",display:"flex",alignItems:"center",gap:6}}>
+          🛒 Cart {cartCount>0&&<span style={{background:T.rose,color:"#fff",borderRadius:"50%",width:18,height:18,fontSize:10,fontWeight:900,display:"flex",alignItems:"center",justifyContent:"center"}}>{cartCount}</span>}
+        </button>
+      </div>
+
+      {/* Auth */}
+      <div style={{display:"flex",flexDirection:"column",gap:"0.7rem",width:240,marginTop:"0.5rem"}}>
+        {user ? (
+          <>
+            <button onClick={()=>go("dashboard")} style={{background:`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:T.navy,padding:"12px",borderRadius:6,fontFamily:"'Cinzel',serif",fontSize:"0.78rem",letterSpacing:"0.14em",cursor:"pointer",fontWeight:800,width:"100%"}}>👤 DASHBOARD</button>
+            <button onClick={()=>{onClose();onLogout();}} style={{background:"transparent",border:`1px solid ${T.rose}66`,color:T.rose,padding:"12px",borderRadius:6,fontFamily:"'Cinzel',serif",fontSize:"0.78rem",letterSpacing:"0.14em",cursor:"pointer",width:"100%"}}>🚪 LOGOUT</button>
+          </>
+        ) : (
+          <>
+            <button onClick={()=>{onClose();window.location.hash="login";onNav("login");}} style={{background:"transparent",border:`1px solid ${T.gold}66`,color:T.cream,padding:"12px",borderRadius:6,fontFamily:"'Cinzel',serif",fontSize:"0.78rem",letterSpacing:"0.14em",cursor:"pointer",width:"100%"}}>LOGIN</button>
+            <button onClick={()=>{onClose();window.location.hash="signup";onNav("signup");}} style={{background:`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:T.navy,padding:"12px",borderRadius:6,fontFamily:"'Cinzel',serif",fontSize:"0.78rem",letterSpacing:"0.14em",cursor:"pointer",fontWeight:800,width:"100%"}}>SIGN UP</button>
+          </>
+        )}
+      </div>
     </div>
   );
 }
 
 // ─── HEADER ───────────────────────────────────────────────────
-function Header({ cartCount, wishCount, onNav, currentPage, categoryRef, storyRef }) {
+function Header({ cartCount, wishCount, onNav, currentPage, categoryRef, storyRef, user, onLogout }) {
   const [scrolled,setScrolled]=useState(false);
   const [mOpen,setMOpen]=useState(false);
   useEffect(()=>{ const h=()=>setScrolled(window.scrollY>50); window.addEventListener("scroll",h); return()=>window.removeEventListener("scroll",h); },[]);
@@ -166,7 +228,7 @@ function Header({ cartCount, wishCount, onNav, currentPage, categoryRef, storyRe
 
   return (
     <>
-      <MobileMenu open={mOpen} onClose={()=>setMOpen(false)} onNav={onNav} categoryRef={categoryRef} storyRef={storyRef}/>
+      <MobileMenu open={mOpen} onClose={()=>setMOpen(false)} onNav={onNav} categoryRef={categoryRef} storyRef={storyRef} cartCount={cartCount} wishCount={wishCount} user={user} onLogout={onLogout}/>
       <header style={{position:"fixed",top:0,left:0,right:0,zIndex:1000,padding:"0 clamp(1rem,4vw,3rem)",height:68,display:"flex",alignItems:"center",justifyContent:"space-between",background:`rgba(33,40,66,${scrolled?0.98:0.92})`,backdropFilter:"blur(18px)",borderBottom:`1px solid rgba(201,169,110,${scrolled?0.2:0.08})`,transition:"all 0.35s ease"}}>
         {/* Logo */}
         <div onClick={()=>{onNav("home");scrollTop();}} style={{cursor:"pointer",display:"flex",alignItems:"center",gap:9,flexShrink:0}}>
@@ -183,16 +245,35 @@ function Header({ cartCount, wishCount, onNav, currentPage, categoryRef, storyRe
           })}
         </nav>
 
-        {/* Icons */}
-        <div style={{display:"flex",gap:"0.8rem",alignItems:"center"}}>
-          {[["wishlist","🤍",wishCount,T.gold],["cart","🛒",cartCount,T.rose]].map(([pg,ic,cnt,bc])=>(
-            <button key={pg} onClick={()=>{onNav(pg);scrollTop();}} style={{background:"none",border:"none",cursor:"pointer",position:"relative",padding:4}}>
-              <span style={{fontSize:20}}>{ic}</span>
-              {cnt>0&&<span style={{position:"absolute",top:-2,right:-2,background:bc,color:T.navy,borderRadius:"50%",width:15,height:15,fontSize:8,fontWeight:900,display:"flex",alignItems:"center",justifyContent:"center"}}>{cnt}</span>}
-            </button>
-          ))}
-          {/* Hamburger */}
-          <button className="mobile-menu-btn" onClick={()=>setMOpen(true)} style={{display:"none",background:"none",border:`1px solid ${T.gold}55`,borderRadius:6,padding:"6px 8px",cursor:"pointer",flexDirection:"column",gap:4}}>
+        {/* Right side: icons + auth + hamburger */}
+        <div style={{display:"flex",gap:"0.6rem",alignItems:"center"}}>
+          {/* Cart + Wishlist icons — hidden on mobile via CSS */}
+          <div className="header-icons" style={{display:"flex",gap:"0.5rem",alignItems:"center"}}>
+            {[["wishlist","🤍",wishCount,T.gold],["cart","🛒",cartCount,T.rose]].map(([pg,ic,cnt,bc])=>(
+              <button key={pg} onClick={()=>{onNav(pg);scrollTop();}} style={{background:"none",border:"none",cursor:"pointer",position:"relative",padding:4}}>
+                <span style={{fontSize:20}}>{ic}</span>
+                {cnt>0&&<span style={{position:"absolute",top:-2,right:-2,background:bc,color:T.navy,borderRadius:"50%",width:15,height:15,fontSize:8,fontWeight:900,display:"flex",alignItems:"center",justifyContent:"center"}}>{cnt}</span>}
+              </button>
+            ))}
+          </div>
+
+          {/* Auth Buttons — hidden on mobile via CSS */}
+          <div className="header-auth" style={{display:"flex",gap:"0.5rem",alignItems:"center"}}>
+            {user ? (
+              <>
+                <button onClick={()=>{onNav("dashboard");scrollTop();}} style={{background:`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:T.navy,padding:"8px 14px",borderRadius:2,fontFamily:"'Cinzel',serif",fontSize:"0.65rem",letterSpacing:"0.14em",cursor:"pointer",fontWeight:700}}>DASHBOARD</button>
+                <button onClick={onLogout} style={{background:"transparent",border:`1px solid ${T.cream}44`,color:T.cream,padding:"8px 14px",borderRadius:2,fontFamily:"'Cinzel',serif",fontSize:"0.65rem",letterSpacing:"0.14em",cursor:"pointer",transition:"all 0.25s"}} onMouseEnter={e=>{e.target.style.borderColor=T.rose;e.target.style.color=T.rose;}} onMouseLeave={e=>{e.target.style.borderColor=`${T.cream}44`;e.target.style.color=T.cream;}}>LOGOUT</button>
+              </>
+            ) : (
+              <>
+                <button onClick={()=>window.location.hash="login"} style={{background:"transparent",border:`1px solid ${T.cream}44`,color:T.cream,padding:"8px 14px",borderRadius:2,fontFamily:"'Cinzel',serif",fontSize:"0.65rem",letterSpacing:"0.14em",cursor:"pointer",transition:"all 0.25s"}} onMouseEnter={e=>{e.target.style.borderColor=T.gold;e.target.style.color=T.gold;}} onMouseLeave={e=>{e.target.style.borderColor=`${T.cream}44`;e.target.style.color=T.cream;}}>LOGIN</button>
+                <button onClick={()=>window.location.hash="signup"} style={{background:`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:T.navy,padding:"8px 14px",borderRadius:2,fontFamily:"'Cinzel',serif",fontSize:"0.65rem",letterSpacing:"0.14em",cursor:"pointer",fontWeight:700}}>SIGNUP</button>
+              </>
+            )}
+          </div>
+
+          {/* Hamburger — shown on mobile */}
+          <button className="mobile-menu-btn" onClick={()=>setMOpen(true)} style={{display:"none",background:"none",border:`1px solid ${T.gold}55`,borderRadius:6,padding:"6px 8px",cursor:"pointer",flexDirection:"column",gap:4,alignItems:"center"}}>
             {[0,1,2].map(i=><div key={i} style={{width:20,height:2,background:T.cream,borderRadius:1}}/>)}
           </button>
         </div>
@@ -325,22 +406,29 @@ function UsesSection() {
     v.play().catch(() => {}); // autoplay may be blocked silently
   }, [active]);
 
-  // Track progress bar
+  const MAX_SEC = 5;
+
+  // Track progress bar — capped at MAX_SEC
   const handleTimeUpdate = () => {
     const v = videoRef.current;
-    if (!v || !v.duration) return;
-    setProgress((v.currentTime / v.duration) * 100);
+    if (!v) return;
+    if (v.currentTime >= MAX_SEC) {
+      setProgress(100);
+      setActive(prev => (prev + 1) % VIDEOS.length);
+      return;
+    }
+    setProgress((v.currentTime / MAX_SEC) * 100);
   };
 
-  // When video ends, go to next
+  // When video ends naturally, go to next
   const handleEnded = () => {
     setProgress(0);
     setActive(prev => (prev + 1) % VIDEOS.length);
   };
 
-  // Fallback: if video fails to load, still auto-advance after 6s
+  // Fallback: if video fails to load, still auto-advance after 5s
   const handleError = () => {
-    setTimeout(() => setActive(prev => (prev + 1) % VIDEOS.length), 6000);
+    setTimeout(() => setActive(prev => (prev + 1) % VIDEOS.length), 5000);
   };
 
   const goTo = (i) => {
@@ -540,10 +628,20 @@ function UsesSection() {
 
 
 // ─── PRODUCT CARD ─────────────────────────────────────────────
-function PCard({ product, onAdd, onWish, wished, onClick, dark=false }) {
+function PCard({ product, onAdd, onWish, wished, onClick, dark=false, cart=[], onQty }) {
   const [hov,setHov]=useState(false);
+  const [clicked,setClicked]=useState(false);
   const bg = dark ? `linear-gradient(145deg,rgba(33,40,66,0.8),rgba(22,27,46,0.9))` : `linear-gradient(145deg,${T.creamD},${T.cream})`;
   const border = dark ? `1px solid ${hov?T.gold:`${T.gold}22`}` : `1px solid ${hov?T.goldD:`${T.goldD}44`}`;
+  const cartItem = cart.find(i=>i.id===product.id);
+  const qty = cartItem?.qty || 0;
+
+  const handleAdd = () => {
+    setClicked(true);
+    onAdd(product);
+    setTimeout(()=>setClicked(false), 300);
+  };
+
   return (
     <div onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
       style={{background:bg,border,borderRadius:4,overflow:"hidden",transition:"all 0.4s ease",transform:hov?"translateY(-6px)":"none",boxShadow:hov?`0 20px 50px rgba(0,0,0,${dark?0.5:0.2})`:`0 4px 16px rgba(0,0,0,${dark?0.3:0.1})`}}>
@@ -551,27 +649,91 @@ function PCard({ product, onAdd, onWish, wished, onClick, dark=false }) {
         <img src={product.image} alt={product.name} style={{width:"100%",height:"100%",objectFit:"cover",transform:hov?"scale(1.06)":"scale(1)",transition:"transform 0.55s ease"}}/>
         <div style={{position:"absolute",top:10,left:10,background:`linear-gradient(135deg,${T.gold},${T.goldD})`,color:T.navy,borderRadius:2,padding:"2px 9px",fontSize:"0.62rem",fontWeight:800,letterSpacing:"0.05em",fontFamily:"'Cinzel',serif"}}>-{product.discount}%</div>
         <button onClick={e=>{e.stopPropagation();onWish(product.id);}} style={{position:"absolute",top:8,right:8,background:`rgba(${dark?22:240},${dark?27:231},${dark?46:213},0.7)`,border:`1px solid ${T.gold}44`,borderRadius:"50%",width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:14,transition:"all 0.2s"}}>{wished?"❤️":"🤍"}</button>
+        {qty>0&&(
+          <div style={{position:"absolute",bottom:8,right:8,background:`linear-gradient(135deg,${T.goldD},${T.gold})`,color:T.navy,borderRadius:12,padding:"2px 8px",fontSize:"0.65rem",fontWeight:900,fontFamily:"'Cinzel',serif",boxShadow:`0 2px 8px ${T.gold}66`}}>
+            {qty} in cart
+          </div>
+        )}
         <div style={{position:"absolute",inset:0,background:`linear-gradient(to top,rgba(${dark?22:33},${dark?27:40},${dark?46:66},0.75),transparent)`,opacity:hov?0.8:0.35,transition:"opacity 0.3s"}}/>
       </div>
-      <div style={{padding:"1.1rem"}}>
+      <div style={{padding:"1rem 1.1rem 1.1rem"}}>
         <h4 onClick={()=>{ onClick(product); scrollTop(); }} style={{fontFamily:"'Cinzel',serif",fontSize:"0.83rem",color:dark?T.cream:T.navy,margin:"0 0 5px",cursor:"pointer",letterSpacing:"0.04em",transition:"color 0.2s"}} onMouseEnter={e=>e.target.style.color=dark?T.gold:T.goldD} onMouseLeave={e=>e.target.style.color=dark?T.cream:T.navy}>{product.name}</h4>
-        <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:"0.9rem"}}>
+        <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:"0.8rem"}}>
           <span style={{fontFamily:"'Cinzel',serif",fontSize:"1rem",color:dark?T.gold:T.goldD,fontWeight:700}}>₹{product.price.toLocaleString()}</span>
           <span style={{color:dark?"rgba(240,231,213,0.3)":"rgba(33,40,66,0.35)",fontSize:"0.78rem",textDecoration:"line-through"}}>₹{product.originalPrice.toLocaleString()}</span>
         </div>
-        <button onClick={()=>onAdd(product)} style={{width:"100%",background:`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:T.navy,padding:"9px",borderRadius:2,fontFamily:"'Cinzel',serif",fontSize:"0.65rem",letterSpacing:"0.14em",cursor:"pointer",fontWeight:700,transition:"opacity 0.2s"}} onMouseEnter={e=>e.target.style.opacity="0.85"} onMouseLeave={e=>e.target.style.opacity="1"}>ADD TO CART</button>
+
+        {qty===0 ? (
+          /* ── ADD TO CART button ── */
+          <button
+            onClick={handleAdd}
+            style={{
+              width:"100%",
+              background:clicked?`linear-gradient(135deg,${T.gold},${T.goldD})`:`linear-gradient(135deg,${T.goldD},${T.gold})`,
+              border:"none",color:T.navy,
+              padding:"8px 10px",borderRadius:2,
+              fontFamily:"'Cinzel',serif",fontSize:"0.62rem",
+              letterSpacing:"0.12em",cursor:"pointer",fontWeight:700,
+              transition:"all 0.15s ease",
+              transform:clicked?"scale(0.95)":"scale(1)",
+              boxShadow:clicked?`0 2px 8px ${T.gold}44`:`0 4px 14px ${T.gold}33`,
+            }}
+          >
+            🛒 ADD TO CART
+          </button>
+        ) : (
+          /* ── QTY COUNTER ── */
+          <div style={{display:"flex",alignItems:"center",gap:6}}>
+            <div style={{
+              display:"flex",alignItems:"center",
+              border:`1.5px solid ${dark?T.gold:T.goldD}`,
+              borderRadius:2,overflow:"hidden",flex:1,
+              background:dark?"rgba(201,169,110,0.08)":"rgba(139,105,20,0.06)",
+            }}>
+              <button
+                onClick={()=>onQty&&onQty(product.id,qty-1)}
+                style={{background:"none",border:"none",color:dark?T.gold:T.goldD,padding:"7px 10px",cursor:"pointer",fontSize:"1rem",fontWeight:700,lineHeight:1,transition:"background 0.15s",flexShrink:0}}
+                onMouseEnter={e=>e.currentTarget.style.background=dark?"rgba(201,169,110,0.15)":"rgba(139,105,20,0.1)"}
+                onMouseLeave={e=>e.currentTarget.style.background="transparent"}
+              >−</button>
+              <span style={{flex:1,textAlign:"center",fontFamily:"'Cinzel',serif",fontSize:"0.85rem",color:dark?T.cream:T.navy,fontWeight:700}}>{qty}</span>
+              <button
+                onClick={()=>onQty&&onQty(product.id,qty+1)}
+                style={{background:"none",border:"none",color:dark?T.gold:T.goldD,padding:"7px 10px",cursor:"pointer",fontSize:"1rem",fontWeight:700,lineHeight:1,transition:"background 0.15s",flexShrink:0}}
+                onMouseEnter={e=>e.currentTarget.style.background=dark?"rgba(201,169,110,0.15)":"rgba(139,105,20,0.1)"}
+                onMouseLeave={e=>e.currentTarget.style.background="transparent"}
+              >+</button>
+            </div>
+            <button
+              onClick={handleAdd}
+              title="Add one more"
+              style={{
+                background:`linear-gradient(135deg,${T.goldD},${T.gold})`,
+                border:"none",color:T.navy,
+                width:32,height:32,borderRadius:2,
+                cursor:"pointer",fontSize:"0.9rem",
+                display:"flex",alignItems:"center",justifyContent:"center",
+                flexShrink:0,transition:"all 0.15s ease",
+                boxShadow:`0 2px 8px ${T.gold}33`,
+                transform:clicked?"scale(0.9)":"scale(1)",
+              }}
+              onMouseEnter={e=>e.currentTarget.style.boxShadow=`0 4px 14px ${T.gold}66`}
+              onMouseLeave={e=>e.currentTarget.style.boxShadow=`0 2px 8px ${T.gold}33`}
+            >🛒</button>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
 // ─── BEST SELLERS — cream bg ──────────────────────────────────
-function BestSellers({ onAdd, onWish, wished, onClick }) {
+function BestSellers({ onAdd, onWish, wished, onClick, cart, onQty }) {
   return (
     <section className="section-pad" style={{padding:"90px clamp(1.5rem,5vw,4rem)",background:T.cream}}>
       <SecHead eye="✦ TRENDING ✦" title="Best Sellers" dark={true}/>
       <div className="prod-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))",gap:"1.2rem",maxWidth:1200,margin:"0 auto"}}>
-        {PRODUCTS.filter(p=>p.bestSeller).map(p=><PCard key={p.id} product={p} onAdd={onAdd} onWish={onWish} wished={wished.includes(p.id)} onClick={onClick} dark={false}/>)}
+        {PRODUCTS.filter(p=>p.bestSeller).map(p=><PCard key={p.id} product={p} onAdd={onAdd} onWish={onWish} wished={wished.includes(p.id)} onClick={onClick} dark={false} cart={cart} onQty={onQty}/>)}
       </div>
     </section>
   );
@@ -663,7 +825,7 @@ function Footer() {
 }
 
 // ─── CATEGORY PAGE ────────────────────────────────────────────
-function CategoryPage({ category, onAdd, onWish, wished, onClick }) {
+function CategoryPage({ category, onAdd, onWish, wished, onClick, cart, onQty }) {
   const products = PRODUCTS.filter(p=>p.category===category.id);
   return (
     <div style={{paddingTop:100}}>
@@ -683,7 +845,7 @@ function CategoryPage({ category, onAdd, onWish, wished, onClick }) {
       <div style={{background:T.cream,padding:"clamp(2rem,5vw,4rem)"}}>
         <p style={{fontFamily:"'Cinzel',serif",color:T.goldD,fontSize:"0.68rem",letterSpacing:"0.2em",marginBottom:"1.5rem"}}>{products.length} PRODUCTS</p>
         <div className="prod-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))",gap:"1.2rem"}}>
-          {products.map(p=><PCard key={p.id} product={p} onAdd={onAdd} onWish={onWish} wished={wished.includes(p.id)} onClick={onClick} dark={false}/>)}
+          {products.map(p=><PCard key={p.id} product={p} onAdd={onAdd} onWish={onWish} wished={wished.includes(p.id)} onClick={onClick} dark={false} cart={cart} onQty={onQty}/>)}
         </div>
       </div>
     </div>
@@ -738,7 +900,7 @@ function ProductPage({ product, onAdd, onWish, wished }) {
             </div>
             <div style={{marginBottom:"1.5rem"}}>
               <p style={{color:T.goldD,fontSize:"0.63rem",letterSpacing:"0.22em",fontFamily:"'Cinzel',serif",marginBottom:8}}>BENEFITS</p>
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7}}>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7}} className="prod-benefits-grid">
                 {product.benefits.map(b=>(
                   <div key={b} style={{display:"flex",alignItems:"center",gap:7}}>
                     <div style={{width:4,height:4,background:T.goldD,transform:"rotate(45deg)",flexShrink:0}}/>
@@ -814,11 +976,33 @@ function ProductPage({ product, onAdd, onWish, wished }) {
 
 // ─── CART ─────────────────────────────────────────────────────
 function CartPage({ cart, onQty, onRemove, onCheckout }) {
-  const [coupon,setCoupon]=useState(""); const [disc,setDisc]=useState(0); const [msg,setMsg]=useState("");
-  const sub=cart.reduce((s,i)=>s+i.price*i.qty,0); const ship=sub>=999?0:99; const total=sub+ship-disc;
-  const applyC=()=>{ if(coupon.toUpperCase()==="WOW300"){setDisc(300);setMsg("✅ ₹300 off applied!");}else{setDisc(0);setMsg("❌ Invalid coupon");} };
+  const [coupon,setCoupon]=useState(""); const [disc,setDisc]=useState(0); const [msg,setMsg]=useState(""); const [applying,setApplying]=useState(false); const [appliedCode,setAppliedCode]=useState("");
+  const sub=cart.reduce((s,i)=>s+i.price*i.qty,0); const ship=sub>=999?0:99; const total=Math.max(0,sub+ship-disc);
   const iSx={width:"100%",background:`rgba(201,169,110,0.07)`,border:`1px solid ${T.goldD}44`,borderRadius:2,color:T.navy,padding:"10px 12px",fontSize:"0.95rem",outline:"none",boxSizing:"border-box"};
   const lSx={color:"rgba(33,40,66,0.5)",fontSize:"0.63rem",letterSpacing:"0.15em",fontFamily:"'Cinzel',serif",display:"block",marginBottom:5,textTransform:"uppercase"};
+
+  const applyC=async()=>{
+    if(!coupon.trim()) return;
+    setApplying(true); setMsg("");
+    try{
+      const res=await fetch(`http://localhost:5000/api/coupons/validate`,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({code:coupon.trim().toUpperCase(),orderTotal:sub}),
+      });
+      const data=await res.json();
+      if(!data.success) throw new Error(data.message||"Invalid coupon");
+      setDisc(data.discount);
+      setAppliedCode(coupon.trim().toUpperCase());
+      setMsg(`✅ ${data.message||"Coupon applied!"}`);
+    }catch(err){
+      setDisc(0); setAppliedCode("");
+      setMsg(`❌ ${err.message}`);
+    }
+    setApplying(false);
+  };
+
+  const removeC=()=>{ setDisc(0); setAppliedCode(""); setCoupon(""); setMsg(""); };
 
   if(!cart.length) return (
     <div style={{paddingTop:130,textAlign:"center",background:T.cream,minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"130px 2rem"}}>
@@ -856,12 +1040,15 @@ function CartPage({ cart, onQty, onRemove, onCheckout }) {
             ))}
           </div>
           <div>
-            <div style={{border:`1px solid ${T.goldD}33`,borderRadius:4,padding:"1.8rem",position:"sticky",top:110,background:`rgba(201,169,110,0.04)`}}>
+            <div style={{border:`1px solid ${T.goldD}33`,borderRadius:4,padding:"1.8rem",position:"sticky",top:110,background:`rgba(201,169,110,0.04)`}} className="cart-summary">
               <h3 style={{fontFamily:"'Cinzel',serif",color:T.navy,fontSize:"0.85rem",letterSpacing:"0.18em",marginTop:0}}>ORDER SUMMARY</h3>
               <Divider/>
               <div style={{display:"flex",gap:8,marginBottom:6}}>
-                <input value={coupon} onChange={e=>setCoupon(e.target.value)} placeholder="Coupon code" style={{...iSx,flex:1}}/>
-                <button onClick={applyC} style={{background:`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:T.navy,borderRadius:2,padding:"0 14px",cursor:"pointer",fontFamily:"'Cinzel',serif",fontSize:"0.65rem",fontWeight:800,letterSpacing:"0.1em",whiteSpace:"nowrap"}}>APPLY</button>
+                <input value={coupon} onChange={e=>{setCoupon(e.target.value);if(appliedCode){removeC();}}} placeholder="Coupon code" style={{...iSx,flex:1}} onKeyDown={e=>e.key==="Enter"&&applyC()}/>
+                {appliedCode
+                  ? <button onClick={removeC} style={{background:"rgba(192,57,43,0.1)",border:"1px solid rgba(192,57,43,0.3)",color:"#c0392b",borderRadius:2,padding:"0 12px",cursor:"pointer",fontFamily:"'Cinzel',serif",fontSize:"0.65rem",fontWeight:800,whiteSpace:"nowrap"}}>REMOVE</button>
+                  : <button onClick={applyC} disabled={applying} style={{background:applying?"#aaa":`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:T.navy,borderRadius:2,padding:"0 14px",cursor:applying?"not-allowed":"pointer",fontFamily:"'Cinzel',serif",fontSize:"0.65rem",fontWeight:800,letterSpacing:"0.1em",whiteSpace:"nowrap"}}>{applying?"...":"APPLY"}</button>
+                }
               </div>
               {msg&&<p style={{color:disc>0?"#2d7a5a":"#c0392b",fontSize:"0.78rem",marginBottom:10}}>{msg}</p>}
               {[["Subtotal",`₹${sub.toLocaleString()}`],["Shipping",ship===0?"FREE":`₹${ship}`],...(disc>0?[["Discount",`-₹${disc}`]]:[])].map(([l,v])=>(
@@ -874,7 +1061,7 @@ function CartPage({ cart, onQty, onRemove, onCheckout }) {
                 <span style={{color:T.navy,fontFamily:"'Cinzel',serif",fontSize:"0.95rem"}}>Total</span>
                 <span style={{color:T.goldD,fontFamily:"'Cinzel',serif",fontSize:"1.2rem",fontWeight:700}}>₹{total.toLocaleString()}</span>
               </div>
-              <button onClick={onCheckout} style={{width:"100%",background:`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:T.navy,padding:"14px",borderRadius:2,fontFamily:"'Cinzel',serif",fontSize:"0.78rem",letterSpacing:"0.16em",cursor:"pointer",fontWeight:800,boxShadow:`0 6px 24px ${T.gold}44`}}>PROCEED TO CHECKOUT</button>
+              <button onClick={()=>onCheckout({couponCode:appliedCode,discount:disc})} style={{width:"100%",background:`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:T.navy,padding:"14px",borderRadius:2,fontFamily:"'Cinzel',serif",fontSize:"0.78rem",letterSpacing:"0.16em",cursor:"pointer",fontWeight:800,boxShadow:`0 6px 24px ${T.gold}44`}}>PROCEED TO CHECKOUT</button>
             </div>
           </div>
         </div>
@@ -884,12 +1071,53 @@ function CartPage({ cart, onQty, onRemove, onCheckout }) {
 }
 
 // ─── CHECKOUT ─────────────────────────────────────────────────
-function CheckoutPage({ cart, onPlaceOrder }) {
-  const [form,setForm]=useState({name:"",age:"",email:"",phone:"",flat:"",area:"",landmark:"",city:"",state:"",country:"India",payment:"cod"});
+function CheckoutPage({ cart, onPlaceOrder, couponCode="", discount=0 }) {
+  const [form,setForm]=useState(()=>{
+    // Pre-fill from logged-in user if available
+    try{
+      const u=JSON.parse(localStorage.getItem("user")||"null");
+      if(u) return {name:u.name||"",age:u.age||"",email:u.email||"",phone:u.phone||"",flat:"",area:"",landmark:"",city:"",state:"",country:"India",payment:"cod"};
+    }catch(e){}
+    return {name:"",age:"",email:"",phone:"",flat:"",area:"",landmark:"",city:"",state:"",country:"India",payment:"cod"};
+  });
   const [placed,setPlaced]=useState(false);
-  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const [loading,setLoading]=useState(false);
+  const [error,setError]=useState("");
+  const sub=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const ship=sub>=999?0:99;
+  const total=Math.max(0,sub+ship-discount);
   const iSx={width:"100%",background:`rgba(201,169,110,0.06)`,border:`1px solid ${T.goldD}33`,borderRadius:2,color:T.navy,padding:"10px 12px",fontSize:"0.95rem",outline:"none",boxSizing:"border-box"};
   const lSx={color:"rgba(33,40,66,0.5)",fontSize:"0.63rem",letterSpacing:"0.15em",fontFamily:"'Cinzel',serif",display:"block",marginBottom:5,textTransform:"uppercase"};
+
+  const handlePlaceOrder=async()=>{
+    if(!form.name||!form.email||!form.phone||!form.flat||!form.city||!form.state){
+      setError("Please fill in all required fields (name, email, phone, address).");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    try{
+      const orderPayload={
+        customer:{name:form.name,email:form.email,phone:form.phone,age:form.age||""},
+        shippingAddress:{flat:form.flat,area:form.area,landmark:form.landmark,city:form.city,state:form.state,country:form.country},
+        items:cart.map(i=>({productId:String(i.id),name:i.name,price:i.price,quantity:i.qty,image:i.image||""})),
+        paymentMethod:form.payment,
+        couponCode:couponCode||undefined,
+      };
+      const res=await fetch("http://localhost:5000/api/orders/create",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(orderPayload),
+      });
+      const data=await res.json();
+      if(!data.success) throw new Error(data.message||"Order failed");
+      setPlaced(true);
+      setTimeout(()=>onPlaceOrder(),2500);
+    }catch(err){
+      setError(err.message||"Something went wrong. Please try again.");
+    }
+    setLoading(false);
+  };
 
   if(placed) return (
     <div style={{paddingTop:130,textAlign:"center",background:T.cream,minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"130px 2rem"}}>
@@ -908,7 +1136,7 @@ function CheckoutPage({ cart, onPlaceOrder }) {
         <div className="checkout-grid" style={{display:"grid",gridTemplateColumns:"1fr 320px",gap:"1.8rem",marginTop:"1rem"}}>
           <div style={{border:`1px solid ${T.goldD}22`,borderRadius:4,padding:"1.8rem",background:`rgba(201,169,110,0.03)`}}>
             <h3 style={{fontFamily:"'Cinzel',serif",color:T.goldD,fontSize:"0.74rem",letterSpacing:"0.22em",marginTop:0}}>DELIVERY INFORMATION</h3>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"0.9rem",marginBottom:"0.9rem"}}>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"0.9rem",marginBottom:"0.9rem"}} className="checkout-form-grid">
               {[["Full Name","name","text"],["Age","age","number"],["Email","email","email"],["Phone","phone","tel"]].map(([l,k,t])=>(
                 <div key={k}><label style={lSx}>{l}</label><input type={t} value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} style={iSx}/></div>
               ))}
@@ -916,13 +1144,13 @@ function CheckoutPage({ cart, onPlaceOrder }) {
             {[["Flat / House No.","flat"],["Area / Street","area"],["Landmark","landmark"]].map(([l,k])=>(
               <div key={k} style={{marginBottom:"0.9rem"}}><label style={lSx}>{l}</label><input value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} style={iSx}/></div>
             ))}
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"0.9rem",marginBottom:"1.5rem"}}>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"0.9rem",marginBottom:"1.5rem"}} className="checkout-city-grid">
               {[["City","city"],["State","state"],["Country","country"]].map(([l,k])=>(
                 <div key={k}><label style={lSx}>{l}</label><input value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} style={iSx}/></div>
               ))}
             </div>
             <h3 style={{fontFamily:"'Cinzel',serif",color:T.goldD,fontSize:"0.74rem",letterSpacing:"0.22em",marginBottom:"0.9rem"}}>PAYMENT METHOD</h3>
-            <div style={{display:"flex",gap:"0.8rem",flexWrap:"wrap"}}>
+            <div style={{display:"flex",gap:"0.8rem",flexWrap:"wrap"}} className="payment-btns">
               {[["cod","💵 Cash on Delivery"],["prepaid","💳 Online Payment"],["qr","📱 QR Code"]].map(([v,l])=>(
                 <button key={v} onClick={()=>setForm({...form,payment:v})} style={{flex:1,minWidth:100,background:form.payment===v?`rgba(139,105,20,0.12)`:`rgba(201,169,110,0.04)`,border:`1px solid ${form.payment===v?T.goldD:`${T.goldD}33`}`,color:form.payment===v?T.goldD:"rgba(33,40,66,0.5)",borderRadius:2,padding:"10px 6px",cursor:"pointer",fontFamily:"'Cinzel',serif",fontSize:"0.63rem",letterSpacing:"0.06em",transition:"all 0.25s"}}>{l}</button>
               ))}
@@ -937,11 +1165,24 @@ function CheckoutPage({ cart, onPlaceOrder }) {
                 <span style={{color:T.navy,fontFamily:"'Cinzel',serif",fontSize:"0.82rem",flexShrink:0}}>₹{(item.price*item.qty).toLocaleString()}</span>
               </div>
             ))}
+            <div style={{borderTop:`1px solid ${T.goldD}22`,paddingTop:"0.9rem",marginTop:"0.4rem"}}>
+              {[["Subtotal",`₹${sub.toLocaleString()}`],["Shipping",ship===0?"FREE":`₹${ship}`],...(discount>0?[["Coupon ("+couponCode+")",`-₹${discount.toLocaleString()}`]]:[])].map(([l,v])=>(
+                <div key={l} style={{display:"flex",justifyContent:"space-between",marginBottom:7}}>
+                  <span style={{color:"rgba(33,40,66,0.55)",fontSize:"0.85rem"}}>{l}</span>
+                  <span style={{color:l.startsWith("Coupon")?"#2d7a5a":T.navy,fontFamily:"'Cinzel',serif",fontSize:"0.8rem",fontWeight:l.startsWith("Coupon")?700:400}}>{v}</span>
+                </div>
+              ))}
+              {couponCode&&<div style={{background:"rgba(45,122,90,0.08)",border:"1px solid rgba(45,122,90,0.2)",borderRadius:4,padding:"6px 10px",marginBottom:8,display:"flex",alignItems:"center",gap:6}}>
+                <span style={{fontSize:14}}>🎫</span>
+                <span style={{color:"#2d7a5a",fontSize:"0.78rem",fontWeight:600}}>{couponCode} applied</span>
+              </div>}
+            </div>
             <div style={{borderTop:`1px solid ${T.goldD}22`,paddingTop:"0.9rem",display:"flex",justifyContent:"space-between",marginBottom:"1.2rem"}}>
               <span style={{color:T.navy,fontFamily:"'Cinzel',serif"}}>Total</span>
               <span style={{color:T.goldD,fontFamily:"'Cinzel',serif",fontSize:"1.15rem",fontWeight:700}}>₹{total.toLocaleString()}</span>
             </div>
-            <button onClick={()=>{setPlaced(true);setTimeout(()=>onPlaceOrder(),2200);}} style={{width:"100%",background:`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:T.navy,padding:"14px",borderRadius:2,fontFamily:"'Cinzel',serif",fontSize:"0.78rem",letterSpacing:"0.16em",cursor:"pointer",fontWeight:800,boxShadow:`0 6px 24px ${T.gold}44`}}>PLACE ORDER ✨</button>
+            {error&&<p style={{color:"#c0392b",fontSize:"0.8rem",marginBottom:"0.8rem",background:"rgba(192,57,43,0.08)",padding:"8px 10px",borderRadius:4,border:"1px solid rgba(192,57,43,0.2)"}}>{error}</p>}
+            <button onClick={handlePlaceOrder} disabled={loading} style={{width:"100%",background:loading?"#aaa":`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:T.navy,padding:"14px",borderRadius:2,fontFamily:"'Cinzel',serif",fontSize:"0.78rem",letterSpacing:"0.16em",cursor:loading?"not-allowed":"pointer",fontWeight:800,boxShadow:loading?"none":`0 6px 24px ${T.gold}44`,transition:"all 0.3s"}}>{loading?"PLACING ORDER...":"PLACE ORDER ✨"}</button>
           </div>
         </div>
       </div>
@@ -950,7 +1191,7 @@ function CheckoutPage({ cart, onPlaceOrder }) {
 }
 
 // ─── WISHLIST PAGE ────────────────────────────────────────────
-function WishlistPage({ ids, onAdd, onWish, onClick }) {
+function WishlistPage({ ids, onAdd, onWish, onClick, cart, onQty }) {
   const items=PRODUCTS.filter(p=>ids.includes(p.id));
   if(!items.length) return (
     <div style={{paddingTop:130,textAlign:"center",background:T.cream,minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:14,padding:"130px 2rem"}}>
@@ -965,7 +1206,7 @@ function WishlistPage({ ids, onAdd, onWish, onClick }) {
         <h1 style={{fontFamily:"'Cinzel Decorative',serif",color:T.navy,fontSize:"clamp(1.5rem,4vw,2rem)",marginBottom:"0.4rem"}}>Your Wishlist</h1>
         <Divider/>
         <div className="prod-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))",gap:"1.2rem",marginTop:"1rem"}}>
-          {items.map(p=><PCard key={p.id} product={p} onAdd={onAdd} onWish={onWish} wished={true} onClick={onClick} dark={false}/>)}
+          {items.map(p=><PCard key={p.id} product={p} onAdd={onAdd} onWish={onWish} wished={true} onClick={onClick} dark={false} cart={cart} onQty={onQty}/>)}
         </div>
       </div>
     </div>
@@ -973,7 +1214,7 @@ function WishlistPage({ ids, onAdd, onWish, onClick }) {
 }
 
 // ─── ALL PRODUCTS PAGE ────────────────────────────────────────
-function AllProductsPage({ onAdd, onWish, wished, onClick }) {
+function AllProductsPage({ onAdd, onWish, wished, onClick, cart, onQty }) {
   const [filter,setFilter]=useState("all");
   const filtered=filter==="all"?PRODUCTS:PRODUCTS.filter(p=>p.category===filter);
   return (
@@ -987,7 +1228,7 @@ function AllProductsPage({ onAdd, onWish, wished, onClick }) {
           ))}
         </div>
         <div className="prod-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))",gap:"1.2rem"}}>
-          {filtered.map(p=><PCard key={p.id} product={p} onAdd={onAdd} onWish={onWish} wished={wished.includes(p.id)} onClick={onClick} dark={false}/>)}
+          {filtered.map(p=><PCard key={p.id} product={p} onAdd={onAdd} onWish={onWish} wished={wished.includes(p.id)} onClick={onClick} dark={false} cart={cart} onQty={onQty}/>)}
         </div>
       </div>
     </div>
@@ -995,17 +1236,337 @@ function AllProductsPage({ onAdd, onWish, wished, onClick }) {
 }
 
 // ─── HOME PAGE ────────────────────────────────────────────────
-function HomePage({ onCatClick, onAdd, onWish, wished, onProdClick, catRef, storyRef }) {
+function HomePage({ onCatClick, onAdd, onWish, wished, onProdClick, catRef, storyRef, cart, onQty }) {
   return (
     <>
       <Hero onShop={()=>{}}/>
       <CategorySection onCategoryClick={onCatClick} sectionRef={catRef}/>
       <UsesSection/>
-      <BestSellers onAdd={onAdd} onWish={onWish} wished={wished} onClick={onProdClick}/>
+      <BestSellers onAdd={onAdd} onWish={onWish} wished={wished} onClick={onProdClick} cart={cart} onQty={onQty}/>
       <StorySection sectionRef={storyRef}/>
       <FAQSection/>
       <Footer/>
     </>
+  );
+}
+
+// ─── SIGNUP PAGE ──────────────────────────────────────────────
+function SignupPage({ onSignupSuccess }) {
+  const [form,setForm]=useState({name:"",email:"",password:"",phone:"",age:""});
+  const [error,setError]=useState("");
+  const [loading,setLoading]=useState(false);
+  const iSx={width:"100%",background:"#fff",border:`2px solid ${T.goldD}`,borderRadius:4,color:T.navy,padding:"12px 14px",fontSize:"0.95rem",outline:"none",boxSizing:"border-box",fontWeight:500};
+  const lSx={color:T.navy,fontSize:"0.75rem",letterSpacing:"0.08em",fontFamily:"'Cinzel',serif",display:"block",marginBottom:6,textTransform:"uppercase",fontWeight:600};
+
+  const handleSubmit=async(e)=>{
+    e.preventDefault();
+    setError("");
+    if(!form.name||!form.email||!form.password) return setError("Name, email and password are required");
+    setLoading(true);
+    try{
+      const res=await fetch("http://localhost:5000/api/auth/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
+      const data=await res.json();
+      if(!data.success) throw new Error(data.message);
+      // Don't store token yet - redirect to login
+      onSignupSuccess();
+    }catch(err){setError(err.message);setLoading(false);}
+  };
+
+  return (
+    <div style={{paddingTop:100,background:T.cream,minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:"100px 1.5rem 3rem"}}>
+      <div style={{maxWidth:460,width:"100%",border:`2px solid ${T.goldD}`,borderRadius:8,padding:"2.5rem 2rem",background:"#fff",boxShadow:`0 20px 60px rgba(139,105,20,0.25)`}} className="signup-card">
+        <div style={{textAlign:"center",marginBottom:"2rem"}}>
+          <div style={{width:60,height:60,background:`linear-gradient(135deg,${T.gold},${T.goldD})`,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,margin:"0 auto 12px",boxShadow:`0 0 30px ${T.gold}66`}}>💎</div>
+          <h1 style={{fontFamily:"'Cinzel Decorative',serif",color:T.navy,fontSize:"2rem",margin:"0 0 6px",fontWeight:900}}>Create Account</h1>
+          <Divider/>
+          <p style={{color:T.goldD,fontSize:"1rem",fontStyle:"italic",fontWeight:500}}>Join the Wishstone family</p>
+        </div>
+        <form onSubmit={handleSubmit}>
+          {[["Full Name","name","text"],["Email","email","email"],["Password","password","password"],["Phone","phone","tel"],["Age","age","number"]].map(([l,k,t])=>(
+            <div key={k} style={{marginBottom:"1rem"}}><label style={lSx}>{l}{k==="age"?" (Optional)":""}</label><input type={t} value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} style={iSx} required={k!=="age"&&k!=="phone"}/></div>
+          ))}
+          {error&&<p style={{color:"#c0392b",fontSize:"0.9rem",marginBottom:"1rem",textAlign:"center",fontWeight:600,background:"rgba(192,57,43,0.1)",padding:"10px",borderRadius:4}}>{error}</p>}
+          <button type="submit" disabled={loading} style={{width:"100%",background:loading?"#999":`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:"#fff",padding:"14px",borderRadius:4,fontFamily:"'Cinzel',serif",fontSize:"0.85rem",letterSpacing:"0.16em",cursor:loading?"not-allowed":"pointer",fontWeight:800,marginBottom:"1rem",boxShadow:`0 8px 28px ${T.gold}66`,transition:"transform 0.2s"}}>{loading?"CREATING...":"CREATE ACCOUNT"}</button>
+        </form>
+        <p style={{textAlign:"center",color:T.navy,fontSize:"0.92rem",fontWeight:500}}>Already have an account? <button onClick={()=>window.location.hash="login"} style={{background:"none",border:"none",color:T.goldD,cursor:"pointer",textDecoration:"underline",fontFamily:"inherit",fontSize:"inherit",fontWeight:700}}>Login</button></p>
+      </div>
+    </div>
+  );
+}
+
+// ─── LOGIN PAGE ───────────────────────────────────────────────
+function LoginPage({ onSuccess }) {
+  const [form,setForm]=useState({email:"",password:""});
+  const [error,setError]=useState("");
+  const [loading,setLoading]=useState(false);
+  const iSx={width:"100%",background:"#fff",border:`2px solid ${T.goldD}`,borderRadius:4,color:T.navy,padding:"12px 14px",fontSize:"0.95rem",outline:"none",boxSizing:"border-box",fontWeight:500};
+  const lSx={color:T.navy,fontSize:"0.75rem",letterSpacing:"0.08em",fontFamily:"'Cinzel',serif",display:"block",marginBottom:6,textTransform:"uppercase",fontWeight:600};
+
+  const handleSubmit=async(e)=>{
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try{
+      const res=await fetch("http://localhost:5000/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)});
+      const data=await res.json();
+      if(!data.success) throw new Error(data.message);
+      localStorage.setItem("token",data.token);
+      localStorage.setItem("user",JSON.stringify(data.user));
+      onSuccess(data.user);
+    }catch(err){setError(err.message);setLoading(false);}
+  };
+
+  return (
+    <div style={{paddingTop:100,background:T.cream,minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:"100px 1.5rem 3rem"}}>
+      <div style={{maxWidth:460,width:"100%",border:`2px solid ${T.goldD}`,borderRadius:8,padding:"2.5rem 2rem",background:"#fff",boxShadow:`0 20px 60px rgba(139,105,20,0.25)`}} className="login-card">
+        <div style={{textAlign:"center",marginBottom:"2rem"}}>
+          <div style={{width:60,height:60,background:`linear-gradient(135deg,${T.gold},${T.goldD})`,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,margin:"0 auto 12px",boxShadow:`0 0 30px ${T.gold}66`}}>💎</div>
+          <h1 style={{fontFamily:"'Cinzel Decorative',serif",color:T.navy,fontSize:"2rem",margin:"0 0 6px",fontWeight:900}}>Welcome Back</h1>
+          <Divider/>
+          <p style={{color:T.goldD,fontSize:"1rem",fontStyle:"italic",fontWeight:500}}>Login to your account</p>
+        </div>
+        <form onSubmit={handleSubmit}>
+          {[["Email","email","email"],["Password","password","password"]].map(([l,k,t])=>(
+            <div key={k} style={{marginBottom:"1.2rem"}}><label style={lSx}>{l}</label><input type={t} value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})} style={iSx} required/></div>
+          ))}
+          {error&&<p style={{color:"#c0392b",fontSize:"0.9rem",marginBottom:"1rem",textAlign:"center",fontWeight:600,background:"rgba(192,57,43,0.1)",padding:"10px",borderRadius:4}}>{error}</p>}
+          <button type="submit" disabled={loading} style={{width:"100%",background:loading?"#999":`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:"#fff",padding:"14px",borderRadius:4,fontFamily:"'Cinzel',serif",fontSize:"0.85rem",letterSpacing:"0.16em",cursor:loading?"not-allowed":"pointer",fontWeight:800,marginBottom:"1rem",boxShadow:`0 8px 28px ${T.gold}66`,transition:"transform 0.2s"}}>{loading?"LOGGING IN...":"LOGIN"}</button>
+        </form>
+        <p style={{textAlign:"center",color:T.navy,fontSize:"0.92rem",fontWeight:500}}>Don't have an account? <button onClick={()=>window.location.hash="signup"} style={{background:"none",border:"none",color:T.goldD,cursor:"pointer",textDecoration:"underline",fontFamily:"inherit",fontSize:"inherit",fontWeight:700}}>Sign up</button></p>
+      </div>
+    </div>
+  );
+}
+
+// ─── USER DASHBOARD ───────────────────────────────────────────
+function UserDashboard({ user, onLogout }) {
+  const [activeTab,setActiveTab]=useState("profile");
+  const [orders,setOrders]=useState([]);
+  const [ordersLoaded,setOrdersLoaded]=useState(false);
+  const [profile,setProfile]=useState({name:user.name,email:user.email,phone:user.phone||"",age:user.age||""});
+  const [loading,setLoading]=useState(false);
+  const [msg,setMsg]=useState("");
+  const [trackModal,setTrackModal]=useState(false);
+  const [noOrderModal,setNoOrderModal]=useState(false);
+
+  const fetchOrders=async()=>{
+    try{
+      const token=localStorage.getItem("token");
+      const res=await fetch("http://localhost:5000/api/orders/my-orders",{headers:{"Authorization":`Bearer ${token}`}});
+      const data=await res.json();
+      if(data.success){ setOrders(data.orders||[]); setOrdersLoaded(true); }
+    }catch(err){console.error(err); setOrdersLoaded(true);}
+  };
+
+  useEffect(()=>{
+    if(activeTab==="orders"||activeTab==="track") fetchOrders();
+  },[activeTab]);
+
+  const updateProfile=async()=>{
+    setLoading(true);
+    setMsg("");
+    try{
+      const token=localStorage.getItem("token");
+      const res=await fetch("http://localhost:5000/api/auth/update-profile",{method:"PUT",headers:{"Content-Type":"application/json","Authorization":`Bearer ${token}`},body:JSON.stringify(profile)});
+      const data=await res.json();
+      if(!data.success) throw new Error(data.message);
+      
+      // Update localStorage with new user data
+      const updatedUser = {...user, name: profile.name, phone: profile.phone, age: profile.age};
+      localStorage.setItem("user",JSON.stringify(updatedUser));
+      
+      setMsg("✅ Profile updated successfully!");
+      setTimeout(()=>setMsg(""),3000);
+    }catch(err){setMsg("❌ "+err.message);}
+    setLoading(false);
+  };
+
+  const iSx={width:"100%",background:"#fff",border:`2px solid ${T.goldD}`,borderRadius:4,color:T.navy,padding:"12px 14px",fontSize:"0.95rem",outline:"none",boxSizing:"border-box",fontWeight:500};
+  const lSx={color:T.navy,fontSize:"0.75rem",letterSpacing:"0.08em",fontFamily:"'Cinzel',serif",display:"block",marginBottom:6,textTransform:"uppercase",fontWeight:600};
+
+  return (
+    <div style={{position:"fixed",inset:0,top:68,background:T.cream,overflow:"auto"}}>
+      <div style={{maxWidth:1200,margin:"0 auto",padding:"2rem clamp(1.5rem,4vw,3rem)",minHeight:"100%"}}>
+        <h1 style={{fontFamily:"'Cinzel Decorative',serif",color:T.navy,fontSize:"clamp(1.6rem,4vw,2rem)",marginBottom:"0.4rem"}}>My Dashboard</h1>
+        <Divider/>
+        <div className="dashboard-grid" style={{display:"grid",gridTemplateColumns:"260px 1fr",gap:"2rem",marginTop:"1.5rem"}}>
+          <div className="dashboard-sidebar" style={{border:`2px solid ${T.goldD}`,borderRadius:8,padding:"1.8rem",height:"fit-content",background:"#fff",position:"sticky",top:"2rem",boxShadow:`0 8px 24px rgba(139,105,20,0.15)`}}>
+            <div style={{textAlign:"center",marginBottom:"1.5rem"}}>
+              <div style={{width:90,height:90,background:`linear-gradient(135deg,${T.gold},${T.goldD})`,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:40,margin:"0 auto 14px",boxShadow:`0 0 30px ${T.gold}66`,border:"3px solid #fff"}}>👤</div>
+              <h3 style={{fontFamily:"'Cinzel',serif",color:T.navy,fontSize:"1.1rem",margin:"0 0 6px",fontWeight:800}}>{user.name}</h3>
+              <p style={{color:T.goldD,fontSize:"0.85rem",margin:0,fontWeight:500}}>{user.email}</p>
+            </div>
+            <Divider/>
+            {[["profile","👤 Profile"],["orders","📦 My Orders"],["track","🚚 Track Order"]].map(([k,l])=>(
+              <button key={k} onClick={()=>setActiveTab(k)} style={{width:"100%",background:activeTab===k?`linear-gradient(135deg,${T.goldD},${T.gold})`:"transparent",border:activeTab===k?"none":`1px solid ${T.goldD}33`,color:activeTab===k?"#fff":T.navy,padding:"14px 16px",borderRadius:6,cursor:"pointer",fontFamily:"'Cinzel',serif",fontSize:"0.8rem",letterSpacing:"0.08em",textAlign:"left",marginBottom:"0.6rem",transition:"all 0.3s",fontWeight:activeTab===k?800:600,boxShadow:activeTab===k?`0 4px 12px ${T.gold}44`:"none"}}>{l}</button>
+            ))}
+          </div>
+          <div style={{border:`2px solid ${T.goldD}`,borderRadius:8,padding:"2.5rem",background:"#fff",minHeight:"600px",boxShadow:`0 8px 24px rgba(139,105,20,0.15)`}} className="dashboard-content">
+            {activeTab==="profile"&&(
+              <div>
+                <div style={{display:"flex",alignItems:"center",gap:"1rem",marginBottom:"2rem"}}>
+                  <div style={{width:60,height:60,background:`linear-gradient(135deg,${T.gold},${T.goldD})`,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,boxShadow:`0 0 20px ${T.gold}44`}}>✨</div>
+                  <div>
+                    <h2 style={{fontFamily:"'Cinzel Decorative',serif",color:T.navy,fontSize:"1.4rem",margin:"0 0 4px",fontWeight:900}}>Profile Information</h2>
+                    <p style={{color:T.goldD,fontSize:"0.9rem",margin:0,fontWeight:500}}>Manage your personal details</p>
+                  </div>
+                </div>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"1.5rem",marginBottom:"2rem"}} className="profile-grid">
+                  {[["Full Name","name","text"],["Email Address","email","email"],["Phone Number","phone","tel"],["Age","age","number"]].map(([l,k,t])=>(
+                    <div key={k}>
+                      <label style={lSx}>{l}</label>
+                      <input type={t} value={profile[k]} onChange={e=>setProfile({...profile,[k]:e.target.value})} style={iSx} disabled={k==="email"}/>
+                    </div>
+                  ))}
+                </div>
+                {msg&&<div style={{background:msg.includes("✅")?"rgba(45,122,90,0.1)":"rgba(192,57,43,0.1)",border:`2px solid ${msg.includes("✅")?"#2d7a5a":"#c0392b"}`,borderRadius:6,padding:"14px 18px",marginBottom:"1.5rem",display:"flex",alignItems:"center",gap:"12px"}}>
+                  <span style={{fontSize:24}}>{msg.includes("✅")?"✅":"❌"}</span>
+                  <p style={{color:msg.includes("✅")?"#2d7a5a":"#c0392b",fontSize:"0.95rem",margin:0,fontWeight:600}}>{msg.replace("✅ ","").replace("❌ ","")}</p>
+                </div>}
+                <div style={{display:"flex",gap:"1rem"}}>
+                  <button onClick={updateProfile} disabled={loading} style={{background:loading?"#999":`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:"#fff",padding:"14px 32px",borderRadius:6,fontFamily:"'Cinzel',serif",fontSize:"0.85rem",letterSpacing:"0.14em",cursor:loading?"not-allowed":"pointer",fontWeight:800,boxShadow:loading?"none":`0 6px 20px ${T.gold}55`,transition:"all 0.3s"}}>{loading?"UPDATING...":"💾 SAVE CHANGES"}</button>
+                  <button onClick={onLogout} style={{background:"transparent",border:`2px solid #c0392b`,color:"#c0392b",padding:"14px 32px",borderRadius:6,fontFamily:"'Cinzel',serif",fontSize:"0.85rem",letterSpacing:"0.14em",cursor:"pointer",fontWeight:800,transition:"all 0.3s"}} onMouseEnter={e=>{e.target.style.background="#c0392b";e.target.style.color="#fff";}} onMouseLeave={e=>{e.target.style.background="transparent";e.target.style.color="#c0392b";}}>🚪 LOGOUT</button>
+                </div>
+              </div>
+            )}
+            {activeTab==="orders"&&(
+              <div>
+                <div style={{display:"flex",alignItems:"center",gap:"1rem",marginBottom:"2rem"}}>
+                  <div style={{width:60,height:60,background:`linear-gradient(135deg,${T.gold},${T.goldD})`,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,boxShadow:`0 0 20px ${T.gold}44`}}>📦</div>
+                  <div>
+                    <h2 style={{fontFamily:"'Cinzel Decorative',serif",color:T.navy,fontSize:"1.4rem",margin:"0 0 4px",fontWeight:900}}>My Orders</h2>
+                    <p style={{color:T.goldD,fontSize:"0.9rem",margin:0,fontWeight:500}}>{orders.length} orders placed</p>
+                  </div>
+                </div>
+                {orders.length===0?<div style={{textAlign:"center",padding:"3rem 2rem"}}>
+                  <div style={{fontSize:64,marginBottom:"1rem"}}>🛍️</div>
+                  <p style={{color:"rgba(33,40,66,0.6)",fontStyle:"italic",fontSize:"1.1rem"}}>No orders yet. Start shopping!</p>
+                </div>:orders.map(order=>(
+                  <div key={order._id} style={{border:`2px solid ${T.goldD}33`,borderRadius:8,padding:"1.6rem",marginBottom:"1.5rem",background:"rgba(255,255,255,0.5)",transition:"all 0.3s"}} onMouseEnter={e=>e.currentTarget.style.boxShadow=`0 8px 24px rgba(139,105,20,0.2)`} onMouseLeave={e=>e.currentTarget.style.boxShadow="none"}>
+                    <div style={{display:"flex",justifyContent:"space-between",marginBottom:"1rem",paddingBottom:"1rem",borderBottom:`1px solid ${T.goldD}22`}}>
+                      <div>
+                        <p style={{fontFamily:"'Cinzel',serif",color:T.navy,fontSize:"1rem",margin:"0 0 6px",fontWeight:700}}>Order #{order.orderNumber}</p>
+                        <p style={{color:"rgba(33,40,66,0.5)",fontSize:"0.85rem",margin:0}}>📅 {new Date(order.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</p>
+                      </div>
+                      <div style={{textAlign:"right"}}>
+                        <p style={{fontFamily:"'Cinzel',serif",color:T.goldD,fontSize:"1.2rem",margin:"0 0 8px",fontWeight:800}}>₹{order.totalAmount?.toLocaleString()}</p>
+                        <span style={{background:order.orderStatus==="delivered"?"#2d7a5a":order.orderStatus==="cancelled"?"#c0392b":T.goldD,color:"#fff",padding:"4px 14px",borderRadius:4,fontSize:"0.7rem",fontFamily:"'Cinzel',serif",letterSpacing:"0.08em",fontWeight:800}}>{order.orderStatus?.toUpperCase()}</span>
+                      </div>
+                    </div>
+                    {order.items&&order.items.length>0&&(
+                      <div>
+                        <p style={{fontFamily:"'Cinzel',serif",color:T.goldD,fontSize:"0.75rem",letterSpacing:"0.1em",marginBottom:"1rem",fontWeight:700}}>📦 ORDER ITEMS ({order.items.length})</p>
+                        {order.items.map((item,idx)=>(
+                          <div key={idx} style={{display:"flex",gap:"1rem",marginBottom:"1rem",alignItems:"center",background:"rgba(255,255,255,0.8)",padding:"1rem",borderRadius:6,border:`1px solid ${T.goldD}22`}}>
+                            <div style={{width:60,height:60,borderRadius:6,background:`linear-gradient(135deg,${T.gold}22,${T.goldD}22)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,flexShrink:0,border:`1px solid ${T.goldD}33`}}>💎</div>
+                            <div style={{flex:1}}>
+                              <p style={{color:T.navy,fontSize:"0.95rem",margin:"0 0 4px",fontWeight:600}}>{item.name||"Product"}</p>
+                              <p style={{color:"rgba(33,40,66,0.5)",fontSize:"0.82rem",margin:0}}>Qty: {item.quantity} × ₹{item.price?.toLocaleString()}</p>
+                            </div>
+                            <p style={{color:T.goldD,fontSize:"1rem",fontWeight:800}}>₹{((item.price||0)*(item.quantity||0)).toLocaleString()}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {activeTab==="track"&&(
+              <div style={{textAlign:"center",padding:"3rem 2rem"}}>
+                <div style={{width:120,height:120,background:`linear-gradient(135deg,${T.gold},${T.goldD})`,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:56,margin:"0 auto 1.5rem",boxShadow:`0 0 50px ${T.gold}66`,animation:"pulse 2s ease-in-out infinite"}}>📦</div>
+                <h2 style={{fontFamily:"'Cinzel Decorative',serif",color:T.navy,fontSize:"1.8rem",marginBottom:"1rem",fontWeight:900}}>Track Your Order</h2>
+                <p style={{color:"rgba(33,40,66,0.6)",fontSize:"1.05rem",marginBottom:"2.5rem",lineHeight:1.8}}>Click below to view delivery status and estimated arrival time</p>
+                <button
+                  onClick={()=>{ if(ordersLoaded && orders.length===0){ setNoOrderModal(true); } else { setTrackModal(true); } }}
+                  style={{background:`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:"#fff",padding:"16px 40px",borderRadius:8,fontFamily:"'Cinzel',serif",fontSize:"0.9rem",letterSpacing:"0.14em",cursor:"pointer",fontWeight:800,boxShadow:`0 8px 28px ${T.gold}66`,transition:"all 0.3s"}}
+                  onMouseEnter={e=>e.currentTarget.style.transform="translateY(-2px)"}
+                  onMouseLeave={e=>e.currentTarget.style.transform="translateY(0)"}
+                >🚚 TRACK ORDER</button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Track Order Modal */}
+      {trackModal&&(
+        <div onClick={()=>setTrackModal(false)} style={{position:"fixed",inset:0,zIndex:2000,background:"rgba(0,0,0,0.75)",backdropFilter:"blur(8px)",display:"flex",alignItems:"center",justifyContent:"center",padding:"1rem",animation:"fadeIn 0.3s ease"}}>
+          <div onClick={e=>e.stopPropagation()} style={{background:"#fff",borderRadius:12,overflow:"hidden",width:"100%",maxWidth:500,border:`2px solid ${T.goldD}`,boxShadow:`0 40px 100px rgba(0,0,0,0.4)`,animation:"scaleIn 0.3s cubic-bezier(0.34,1.56,0.64,1)"}}>
+            <div style={{background:`linear-gradient(135deg,${T.goldD},${T.gold})`,padding:"1.5rem",textAlign:"center",position:"relative"}}>
+              <button onClick={()=>setTrackModal(false)} style={{position:"absolute",top:12,right:12,background:"rgba(255,255,255,0.2)",border:"none",color:"#fff",width:32,height:32,borderRadius:"50%",cursor:"pointer",fontSize:18,fontWeight:700}}>×</button>
+              <div style={{width:70,height:70,background:"#fff",borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:32,margin:"0 auto 1rem",boxShadow:"0 8px 24px rgba(0,0,0,0.2)"}}>🚚</div>
+              <h2 style={{fontFamily:"'Cinzel Decorative',serif",color:"#fff",fontSize:"1.6rem",margin:0,textShadow:"0 2px 8px rgba(0,0,0,0.2)"}}>Order Tracking</h2>
+            </div>
+            <div style={{padding:"2rem",textAlign:"center"}} className="track-modal-inner">
+              <div style={{marginBottom:"1.5rem"}}>
+                <div style={{width:60,height:60,background:`rgba(139,105,20,0.1)`,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 1rem",border:`2px solid ${T.goldD}`}}>
+                  <span style={{fontSize:28}}>✨</span>
+                </div>
+                <h3 style={{fontFamily:"'Cinzel',serif",color:T.navy,fontSize:"1.2rem",marginBottom:"0.8rem",fontWeight:700}}>Your Order is On The Way!</h3>
+                <p style={{color:"rgba(33,40,66,0.7)",fontSize:"1rem",lineHeight:1.8,marginBottom:"1rem"}}>Your magical products are being carefully prepared and will be delivered to your doorstep soon.</p>
+              </div>
+              <div style={{background:`rgba(139,105,20,0.08)`,border:`1px solid ${T.goldD}33`,borderRadius:8,padding:"1.2rem",marginBottom:"1.5rem"}}>
+                <p style={{fontFamily:"'Cinzel',serif",color:T.goldD,fontSize:"0.75rem",letterSpacing:"0.12em",marginBottom:"0.5rem",fontWeight:600}}>ESTIMATED DELIVERY</p>
+                <p style={{fontFamily:"'Cinzel Decorative',serif",color:T.navy,fontSize:"1.8rem",fontWeight:900,margin:0}}>4-5 Days</p>
+              </div>
+              <div style={{display:"flex",justifyContent:"space-around",marginBottom:"1.5rem"}} className="track-steps">
+                {[["📦","Order Placed"],["🔄","Processing"],["🚚","Shipped"],["✅","Delivered"]].map(([ic,txt],i)=>(
+                  <div key={i} style={{textAlign:"center"}}>
+                    <div style={{width:44,height:44,background:i<2?`linear-gradient(135deg,${T.goldD},${T.gold})`:i===2?"rgba(139,105,20,0.2)":"rgba(33,40,66,0.1)",borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,margin:"0 auto 6px",border:i===2?`2px solid ${T.goldD}`:"none"}}>{ic}</div>
+                    <p style={{color:i<2?T.goldD:"rgba(33,40,66,0.5)",fontSize:"0.7rem",fontFamily:"'Cinzel',serif",letterSpacing:"0.05em",fontWeight:i<2?700:500}}>{txt}</p>
+                  </div>
+                ))}
+              </div>
+              <button onClick={()=>setTrackModal(false)} style={{background:`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:"#fff",padding:"12px 28px",borderRadius:4,fontFamily:"'Cinzel',serif",fontSize:"0.78rem",letterSpacing:"0.14em",cursor:"pointer",fontWeight:800,width:"100%"}}>GOT IT</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── No Orders Modal ── */}
+      {noOrderModal&&(
+        <div onClick={()=>setNoOrderModal(false)} style={{position:"fixed",inset:0,zIndex:2000,background:"rgba(0,0,0,0.75)",backdropFilter:"blur(8px)",display:"flex",alignItems:"center",justifyContent:"center",padding:"1rem",animation:"fadeIn 0.3s ease"}}>
+          <div onClick={e=>e.stopPropagation()} style={{background:"#fff",borderRadius:16,overflow:"hidden",width:"100%",maxWidth:440,border:`2px solid ${T.goldD}`,boxShadow:`0 40px 100px rgba(0,0,0,0.35)`,animation:"scaleIn 0.3s cubic-bezier(0.34,1.56,0.64,1)"}}>
+            {/* Header */}
+            <div style={{background:`linear-gradient(135deg,${T.navy},${T.navyL})`,padding:"1.5rem",textAlign:"center",position:"relative"}}>
+              <button onClick={()=>setNoOrderModal(false)} style={{position:"absolute",top:12,right:12,background:"rgba(255,255,255,0.12)",border:"none",color:"#fff",width:32,height:32,borderRadius:"50%",cursor:"pointer",fontSize:18,fontWeight:700,lineHeight:1}}>×</button>
+              <div style={{width:72,height:72,background:"rgba(255,255,255,0.1)",border:`2px solid ${T.gold}66`,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:34,margin:"0 auto 1rem"}}>🛍️</div>
+              <h2 style={{fontFamily:"'Cinzel Decorative',serif",color:T.cream,fontSize:"1.3rem",margin:0,letterSpacing:"0.04em"}}>No Orders Yet</h2>
+            </div>
+            {/* Body */}
+            <div style={{padding:"2rem",textAlign:"center"}}>
+              <div style={{width:56,height:56,background:`rgba(201,169,110,0.1)`,border:`2px dashed ${T.goldD}`,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 1.2rem",fontSize:26}}>📦</div>
+              <h3 style={{fontFamily:"'Cinzel',serif",color:T.navy,fontSize:"1.1rem",marginBottom:"0.7rem",fontWeight:800}}>Nothing to Track</h3>
+              <p style={{color:"rgba(33,40,66,0.6)",fontSize:"0.95rem",lineHeight:1.8,marginBottom:"1.8rem"}}>
+                You haven't placed any orders yet.<br/>
+                Explore our collection and place your first order to track it here.
+              </p>
+              {/* Decorative divider */}
+              <div style={{display:"flex",alignItems:"center",gap:8,margin:"0 auto 1.8rem",width:"fit-content"}}>
+                <div style={{width:40,height:1,background:`linear-gradient(to right,transparent,${T.goldD})`}}/>
+                <span style={{color:T.gold,fontSize:"0.8rem"}}>✦</span>
+                <div style={{width:40,height:1,background:`linear-gradient(to left,transparent,${T.goldD})`}}/>
+              </div>
+              <div style={{display:"flex",gap:"0.8rem",justifyContent:"center",flexWrap:"wrap"}}>
+                <button
+                  onClick={()=>setNoOrderModal(false)}
+                  style={{background:"transparent",border:`2px solid ${T.goldD}`,color:T.goldD,padding:"11px 24px",borderRadius:6,fontFamily:"'Cinzel',serif",fontSize:"0.72rem",letterSpacing:"0.12em",cursor:"pointer",fontWeight:700,transition:"all 0.25s"}}
+                  onMouseEnter={e=>{e.currentTarget.style.background=`rgba(139,105,20,0.08)`;}}
+                  onMouseLeave={e=>{e.currentTarget.style.background="transparent";}}
+                >CLOSE</button>
+                <button
+                  onClick={()=>{ setNoOrderModal(false); window.location.hash=""; /* navigate to shop */ document.dispatchEvent(new CustomEvent("ws-nav",{detail:"products"})); }}
+                  style={{background:`linear-gradient(135deg,${T.goldD},${T.gold})`,border:"none",color:T.navy,padding:"11px 24px",borderRadius:6,fontFamily:"'Cinzel',serif",fontSize:"0.72rem",letterSpacing:"0.12em",cursor:"pointer",fontWeight:800,boxShadow:`0 4px 16px ${T.gold}44`,transition:"all 0.25s"}}
+                  onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-1px)";e.currentTarget.style.boxShadow=`0 8px 24px ${T.gold}66`;}}
+                  onMouseLeave={e=>{e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow=`0 4px 16px ${T.gold}44`;}}
+                >🛒 SHOP NOW</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -1016,8 +1577,50 @@ export default function WishstoneApp() {
   const [selProd,setSelProd]=useState(null);
   const [cart,setCart]=useState([]);
   const [wishlist,setWishlist]=useState([]);
+  const [user,setUser]=useState(null);
+  const [checkoutCoupon,setCheckoutCoupon]=useState({couponCode:"",discount:0});
   const catRef=useRef(null);
   const storyRef=useRef(null);
+
+  useEffect(()=>{
+    const hash=window.location.hash.slice(1);
+    if(hash==="signup"||hash==="login") setPage(hash);
+
+    // Validate token on mount — if user was deleted or token is invalid, clear session
+    const stored=localStorage.getItem("user");
+    const token=localStorage.getItem("token");
+    if(stored && token){
+      fetch("http://localhost:5000/api/auth/me",{
+        headers:{"Authorization":`Bearer ${token}`}
+      }).then(r=>r.json()).then(data=>{
+        if(data.success){
+          setUser(JSON.parse(stored));
+        } else {
+          localStorage.removeItem("token");
+          localStorage.removeItem("user");
+          setUser(null);
+        }
+      }).catch(()=>{
+        // Network error — still load from localStorage so app works offline
+        setUser(JSON.parse(stored));
+      });
+    }
+  },[]);
+
+  useEffect(()=>{
+    const handleHash=()=>{
+      const hash=window.location.hash.slice(1);
+      if(hash==="signup"||hash==="login") setPage(hash);
+    };
+    window.addEventListener("hashchange",handleHash);
+    return()=>window.removeEventListener("hashchange",handleHash);
+  },[]);
+
+  useEffect(()=>{
+    const handler=(e)=>{ handleNav(e.detail); scrollTop(); };
+    document.addEventListener("ws-nav",handler);
+    return()=>document.removeEventListener("ws-nav",handler);
+  },[user]);
 
   const addToCart=p=>setCart(prev=>{ const e=prev.find(i=>i.id===p.id); return e?prev.map(i=>i.id===p.id?{...i,qty:i.qty+1}:i):[...prev,{...p,qty:1}]; });
   const updQty=(id,qty)=>qty<1?setCart(prev=>prev.filter(i=>i.id!==id)):setCart(prev=>prev.map(i=>i.id===id?{...i,qty}:i));
@@ -1026,26 +1629,56 @@ export default function WishstoneApp() {
 
   const handleNav=nav=>{
     setSelProd(null); setSelCat(null);
-    setPage(["cart","wishlist","products"].includes(nav)?nav:"home");
+    if(nav==="dashboard" && !user){
+      window.location.hash="signup";
+      setPage("signup");
+      return;
+    }
+    setPage(["cart","wishlist","products","dashboard"].includes(nav)?nav:"home");
+  };
+
+  const handleSignupSuccess=()=>{
+    // After signup, redirect to login page
+    window.location.hash="login";
+    setPage("login");
+  };
+
+  const handleLogin=(userData)=>{
+    setUser(userData);
+    setPage("home");
+    window.location.hash="";
+  };
+
+  const handleLogout=()=>{
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setUser(null);
+    setPage("home");
   };
 
   const cartCount=cart.reduce((s,i)=>s+i.qty,0);
 
   const renderPage=()=>{
+    if(page==="signup") return <SignupPage onSignupSuccess={handleSignupSuccess}/>;
+    if(page==="login") return <LoginPage onSuccess={handleLogin}/>;
+    if(page==="dashboard"){
+      if(!user){ return <SignupPage onSignupSuccess={handleSignupSuccess}/>; }
+      return <UserDashboard user={user} onLogout={handleLogout}/>;
+    }
     if(page==="product"&&selProd) return <ProductPage product={selProd} onAdd={addToCart} onWish={togWish} wished={wishlist.includes(selProd.id)}/>;
-    if(page==="category"&&selCat) return <CategoryPage category={selCat} onAdd={addToCart} onWish={togWish} wished={wishlist} onClick={p=>{setSelProd(p);setPage("product");scrollTop();}}/>;
-    if(page==="products") return <AllProductsPage onAdd={addToCart} onWish={togWish} wished={wishlist} onClick={p=>{setSelProd(p);setPage("product");scrollTop();}}/>;
-    if(page==="cart") return <CartPage cart={cart} onQty={updQty} onRemove={rmCart} onCheckout={()=>setPage("checkout")}/>;
-    if(page==="checkout") return <CheckoutPage cart={cart} onPlaceOrder={()=>{setCart([]);setPage("home");scrollTop();}}/>;
-    if(page==="wishlist") return <WishlistPage ids={wishlist} onAdd={addToCart} onWish={togWish} onClick={p=>{setSelProd(p);setPage("product");scrollTop();}}/>;
-    return <HomePage onCatClick={cat=>{setSelCat(cat);setPage("category");scrollTop();}} onAdd={addToCart} onWish={togWish} wished={wishlist} onProdClick={p=>{setSelProd(p);setPage("product");scrollTop();}} catRef={catRef} storyRef={storyRef}/>;
+    if(page==="category"&&selCat) return <CategoryPage category={selCat} onAdd={addToCart} onWish={togWish} wished={wishlist} onClick={p=>{setSelProd(p);setPage("product");scrollTop();}} cart={cart} onQty={updQty}/>;
+    if(page==="products") return <AllProductsPage onAdd={addToCart} onWish={togWish} wished={wishlist} onClick={p=>{setSelProd(p);setPage("product");scrollTop();}} cart={cart} onQty={updQty}/>;
+    if(page==="cart") return <CartPage cart={cart} onQty={updQty} onRemove={rmCart} onCheckout={(couponData)=>{setCheckoutCoupon(couponData||{couponCode:"",discount:0});setPage("checkout");}}/>;
+    if(page==="checkout") return <CheckoutPage cart={cart} onPlaceOrder={()=>{setCart([]);setCheckoutCoupon({couponCode:"",discount:0});setPage("home");scrollTop();}} couponCode={checkoutCoupon.couponCode} discount={checkoutCoupon.discount}/>;
+    if(page==="wishlist") return <WishlistPage ids={wishlist} onAdd={addToCart} onWish={togWish} onClick={p=>{setSelProd(p);setPage("product");scrollTop();}} cart={cart} onQty={updQty}/>;
+    return <HomePage onCatClick={cat=>{setSelCat(cat);setPage("category");scrollTop();}} onAdd={addToCart} onWish={togWish} wished={wishlist} onProdClick={p=>{setSelProd(p);setPage("product");scrollTop();}} catRef={catRef} storyRef={storyRef} cart={cart} onQty={updQty}/>;
   };
 
   return (
     <>
       <style>{CSS}</style>
       <div style={{fontFamily:"'Cormorant Garamond',serif",background:T.navyD,minHeight:"100vh"}}>
-        <Header cartCount={cartCount} wishCount={wishlist.length} onNav={handleNav} currentPage={page} categoryRef={catRef} storyRef={storyRef}/>
+        <Header cartCount={cartCount} wishCount={wishlist.length} onNav={handleNav} currentPage={page} categoryRef={catRef} storyRef={storyRef} user={user} onLogout={handleLogout}/>
         <OfferBanner/>
         <main>{renderPage()}</main>
       </div>
